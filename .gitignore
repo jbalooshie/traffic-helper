@@ -1,2 +1,4 @@
 CLAUDE.md
-SPECS.md
+specs/
+config.ini
+__pycache__/

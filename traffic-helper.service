@@ -1,0 +1,23 @@
+# systemd unit for traffic-helper.
+# Install (from the project folder; replaces YOUR_USERNAME and the path automatically):
+#   sed -e "s|YOUR_USERNAME|$USER|g" -e "s|PROJECT_DIR|$PWD|g" traffic-helper.service \
+#     | sudo tee /etc/systemd/system/traffic-helper.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now traffic-helper
+
+[Unit]
+Description=Morning traffic text alerts
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=simple
+User=YOUR_USERNAME
+WorkingDirectory=PROJECT_DIR
+ExecStart=/usr/bin/python3 PROJECT_DIR/traffic_helper.py
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target
