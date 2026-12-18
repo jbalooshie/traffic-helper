@@ -71,7 +71,39 @@ tue = 06:30, 06:45
 
 - **check_time**: when to look at traffic.
 - **send_time**: when to send the text if there is traffic. If it's the same as the check time, the text goes out right away.
-- **via** (under `[route]`): optional `|`-separated places, e.g. `I-95 N | Main St & 5th Ave`. Use it if Google would otherwise pick a different route than the one you drive.
+- **via** (under `[route]`): optional. See [Pinning your route with `via`](#pinning-your-route-with-via) below.
+
+### Pinning your route with `via`
+
+By default Google checks whichever route is fastest at that moment, which may not be the one you drive. `via` lists places your route must pass through, keeping the traffic check on your usual roads. Leave it empty if Google's default route is already yours.
+
+**Each entry must be a single point that Google can find**, such as an intersection, interchange, business or full address. It cannot be a whole road: Google turns each entry into one spot on the map, and a road name like `Highway 1 N` or `Route 2` either can't be found or lands somewhere unexpected.
+
+Rules:
+
+- Separate entries with `|`. List them in the order you drive past them.
+- Name an intersection with `&` between the two roads.
+- Always add the city and state, e.g. `, Anytown, ST`. Without them Google may pick a same-named place elsewhere.
+- Don't use `/` inside an entry, and don't add directions like `W` or `N`.
+- Use as few entries as possible. One or two points where your route differs from Google's choice are usually enough.
+
+| Don't write | Write instead |
+| --- | --- |
+| `Highway 1 N` | `Highway 1 & Highway 2, Anytown, ST` (an interchange you use) |
+| `Highway 2/Route 3` | Two separate entries, one per interchange |
+| `Route 3` | `Route 3 & Main St, Anytown, ST` |
+
+Example:
+
+```ini
+via = Highway 1 & Highway 2, Anytown, ST | Route 3 & Main St, Anytown, ST
+```
+
+These examples only show the format. Choose points on your actual route.
+
+**To check your entries:** paste each one into the Google Maps search box. It should drop a pin at the spot you mean. Then run `python3 traffic_helper.py --check-now`. If you get `Google returned no route; check the origin/destination addresses`, at least one entry couldn't be found. Empty the `via` line, confirm `--check-now` works, then add the entries back one at a time to find the bad one.
+
+### When a check fails
 
 If a traffic check fails three times in a row (no internet, bad API key), the app sends a "traffic check failed" text, so silence always means "no traffic".
 
