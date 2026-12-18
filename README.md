@@ -46,21 +46,23 @@ python3 traffic_helper.py --test-sms    # you should get a text within a minute 
 python3 traffic_helper.py --check-now   # prints current traffic on your route
 ```
 
-Run it automatically at boot:
+Run it automatically at boot. Run these from the project folder as your normal user (not as root or after `sudo su`):
 
 ```sh
-sed -e "s|YOUR_USERNAME|$USER|g" -e "s|PROJECT_DIR|$PWD|g" traffic-helper.service \
+sed -e "s|YOUR_USERNAME|$(whoami)|g" -e "s|PROJECT_DIR|$PWD|g" traffic-helper.service \
   | sudo tee /etc/systemd/system/traffic-helper.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now traffic-helper
-journalctl -u traffic-helper -f         # watch the log (Ctrl+C to stop watching)
+sudo journalctl -u traffic-helper -f    # watch the log (Ctrl+C to stop watching)
 ```
+
+Don't edit `YOUR_USERNAME` or `PROJECT_DIR` in `traffic-helper.service` yourself. The `sed` command fills them in with your username and the project folder's path when it installs the file. If `systemctl status traffic-helper` shows `status=217/USER`, the `User=` line in `/etc/systemd/system/traffic-helper.service` doesn't match your username (`whoami`); rerun the commands above.
 
 Make sure the Pi's timezone is right (`sudo raspi-config` → Localisation Options → Timezone), since all times use the Pi's clock.
 
 ## 3. Configuration
 
-Edit `config.ini` directly or re-run `--setup`. Changes are picked up before the next check; no restart is needed.
+Edit `config.ini` directly or re-run `--setup`. Changes are picked up before the next check; no restart is needed. One exception: the app picks its next check time in advance, so a new `[schedule]` time takes effect only after that check runs. To move the check that's already scheduled (for example, today's), restart the service: `sudo systemctl restart traffic-helper`.
 
 ```ini
 [schedule]
